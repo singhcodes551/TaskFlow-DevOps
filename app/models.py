@@ -2,9 +2,14 @@
 
 from datetime import datetime, timezone
 
-from flask_sqlalchemy import SQLAlchemy
+from app.database import db
 
-db = SQLAlchemy()
+VALID_STATUSES = ("pending", "completed")
+
+
+def utc_now():
+    """Return the current UTC timestamp."""
+    return datetime.now(timezone.utc)
 
 
 class Task(db.Model):
@@ -15,11 +20,17 @@ class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(120), nullable=False)
     description = db.Column(db.String(300), nullable=False, default="")
-    completed = db.Column(db.Boolean, nullable=False, default=False)
+    status = db.Column(db.String(20), nullable=False, default="pending")
     created_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc),
+        default=utc_now,
+    )
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
     )
 
     def to_dict(self):
@@ -28,6 +39,7 @@ class Task(db.Model):
             "id": self.id,
             "title": self.title,
             "description": self.description,
-            "completed": self.completed,
+            "status": self.status,
             "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }

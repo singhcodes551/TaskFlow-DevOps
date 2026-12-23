@@ -1,6 +1,10 @@
-"""Application configuration for TaskFlow backend."""
+"""Database setup and environment-based configuration for TaskFlow."""
 
 import os
+
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
 
 
 class Config:
@@ -15,7 +19,7 @@ class Config:
 
 
 class TestConfig(Config):
-    """Configuration for automated tests."""
+    """Isolated configuration for automated Pytest runs."""
 
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"

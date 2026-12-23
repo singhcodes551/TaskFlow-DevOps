@@ -205,11 +205,27 @@ footer.container {
   color: #9ca3af;
 }
 
+/* Focus & Accessibility */
+.btn:focus-visible,
+.task-checkbox:focus-visible {
+  outline: 2px solid var(--tf-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
 /* Responsive Adjustments */
 @media (max-width: 575.98px) {
   main.container {
     padding-left: 0.875rem;
     padding-right: 0.875rem;
+  }
+
+  .card-header .btn-group {
+    width: 100%;
+  }
+
+  .card-header .filter-btn {
+    flex: 1 1 0;
   }
 
   .task-item {
@@ -220,6 +236,14 @@ footer.container {
     width: 100%;
     padding-left: 1.9rem;
     justify-content: space-between;
+  }
+
+  .task-actions .btn {
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .summary-value {

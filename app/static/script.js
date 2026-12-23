@@ -51,18 +51,27 @@ const taskService = {
     if (typeof updates.description === "string") {
       payload.description = updates.description.trim();
     }
-    if (typeof updates.completed === "boolean") {
-      payload.completed = updates.completed;
+    if (typeof updates.status === "string") {
+      payload.status = updates.status;
     }
 
     return apiRequest(`${API_BASE_URL}/${id}`, {
-      method: "PATCH",
+      method: "PUT",
       body: JSON.stringify(payload),
     });
   },
 
-  async toggleComplete(id, completed) {
-    return this.update(id, { completed });
+  async markComplete(id) {
+    return apiRequest(`${API_BASE_URL}/${id}/complete`, {
+      method: "PATCH",
+    });
+  },
+
+  async toggleComplete(id, isCurrentlyCompleted) {
+    if (!isCurrentlyCompleted) {
+      return this.markComplete(id);
+    }
+    return this.update(id, { status: "pending" });
   },
 
   async remove(id) {
@@ -139,7 +148,7 @@ function showAlert(message, type = "success") {
 
 function updateSummaryCounts() {
   const total = state.tasks.length;
-  const completed = state.tasks.filter((task) => task.completed).length;
+  const completed = state.tasks.filter((task) => task.status === "completed").length;
   const pending = total - completed;
 
   elements.totalCount.textContent = total;
@@ -148,24 +157,25 @@ function updateSummaryCounts() {
 }
 
 function createTaskItemElement(task) {
+  const isCompleted = task.status === "completed";
   const li = document.createElement("li");
   li.className = `list-group-item task-item d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2${
-    task.completed ? " is-completed" : ""
+    isCompleted ? " is-completed" : ""
   }`;
   li.dataset.taskId = String(task.id);
 
   const safeTitle = escapeHtml(task.title);
   const safeDescription = task.description ? escapeHtml(task.description) : "";
-  const statusClass = task.completed ? "status-badge-completed" : "status-badge-pending";
-  const statusLabel = task.completed ? "Completed" : "Pending";
+  const statusClass = isCompleted ? "status-badge-completed" : "status-badge-pending";
+  const statusLabel = isCompleted ? "Completed" : "Pending";
 
   li.innerHTML = `
     <div class="d-flex align-items-start gap-3 flex-grow-1 min-w-0">
       <input
         class="form-check-input task-checkbox flex-shrink-0"
         type="checkbox"
-        aria-label="Mark '${safeTitle}' as ${task.completed ? "pending" : "completed"}"
-        ${task.completed ? "checked" : ""}
+        aria-label="Mark '${safeTitle}' as ${isCompleted ? "pending" : "completed"}"
+        ${isCompleted ? "checked" : ""}
         data-action="toggle"
       >
       <div class="min-w-0">
@@ -205,10 +215,10 @@ function createTaskItemElement(task) {
 
 function getFilteredTasks() {
   if (state.currentFilter === "pending") {
-    return state.tasks.filter((task) => !task.completed);
+    return state.tasks.filter((task) => task.status !== "completed");
   }
   if (state.currentFilter === "completed") {
-    return state.tasks.filter((task) => task.completed);
+    return state.tasks.filter((task) => task.status === "completed");
   }
   return state.tasks;
 }
@@ -330,10 +340,10 @@ async function handleToggleTask(taskId) {
   }
 
   try {
-    const updated = await taskService.toggleComplete(taskId, !task.completed);
+    const updated = await taskService.toggleComplete(taskId, task.status === "completed");
     await loadTasks();
     showAlert(
-      updated.completed ? "Task marked as completed." : "Task marked as pending.",
+      updated.status === "completed" ? "Task marked as completed." : "Task marked as pending.",
       "success"
     );
   } catch (error) {

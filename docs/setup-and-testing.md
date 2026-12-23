@@ -54,6 +54,24 @@ The backend test suite in `tests/test_api.py` uses an isolated in-memory SQLite 
 pytest -v
 ```
 
+### Latest Verified Output (`feature/member-1-backend`, Python 3.13.0)
+
+```text
+collected 9 items
+
+tests/test_api.py::test_health_check PASSED                              [ 11%]
+tests/test_api.py::test_create_and_list_tasks PASSED                     [ 22%]
+tests/test_api.py::test_get_single_task PASSED                           [ 33%]
+tests/test_api.py::test_create_task_requires_title PASSED                [ 44%]
+tests/test_api.py::test_create_task_rejects_invalid_status PASSED        [ 55%]
+tests/test_api.py::test_update_task PASSED                               [ 66%]
+tests/test_api.py::test_complete_task PASSED                             [ 77%]
+tests/test_api.py::test_delete_task PASSED                               [ 88%]
+tests/test_api.py::test_missing_and_invalid_task_ids PASSED              [100%]
+
+============================== 9 passed in 2.60s ==============================
+```
+
 ### What `tests/test_api.py` Covers
 
 - Health check (`GET /api/health`)

@@ -214,18 +214,55 @@ function createTaskItemElement(task) {
   return li;
 }
 
+function getFilteredTasks() {
+  if (state.currentFilter === "pending") {
+    return state.tasks.filter((task) => !task.completed);
+  }
+  if (state.currentFilter === "completed") {
+    return state.tasks.filter((task) => task.completed);
+  }
+  return state.tasks;
+}
+
+function updateEmptyStateMessage() {
+  if (state.tasks.length === 0) {
+    elements.emptyStateTitle.textContent = "No tasks yet";
+    elements.emptyStateMessage.textContent =
+      "Add your first task using the form above to get started.";
+    return;
+  }
+
+  if (state.currentFilter === "pending") {
+    elements.emptyStateTitle.textContent = "No pending tasks";
+    elements.emptyStateMessage.textContent = "Everything is completed. Great work!";
+    return;
+  }
+
+  if (state.currentFilter === "completed") {
+    elements.emptyStateTitle.textContent = "No completed tasks yet";
+    elements.emptyStateMessage.textContent =
+      "Check off a task to move it into your completed list.";
+    return;
+  }
+
+  elements.emptyStateTitle.textContent = "No tasks found";
+  elements.emptyStateMessage.textContent = "Try switching filters or add a new task.";
+}
+
 function renderTasks() {
   elements.taskList.innerHTML = "";
   updateSummaryCounts();
 
-  if (state.tasks.length === 0) {
+  const visibleTasks = getFilteredTasks();
+  if (visibleTasks.length === 0) {
+    updateEmptyStateMessage();
     elements.emptyState.classList.remove("d-none");
     return;
   }
 
   elements.emptyState.classList.add("d-none");
   const fragment = document.createDocumentFragment();
-  state.tasks.forEach((task) => fragment.appendChild(createTaskItemElement(task)));
+  visibleTasks.forEach((task) => fragment.appendChild(createTaskItemElement(task)));
   elements.taskList.appendChild(fragment);
 }
 
@@ -360,6 +397,19 @@ function handleDeleteTask(taskId) {
   }
 }
 
+function handleFilterClick(event) {
+  const filter = event.currentTarget.dataset.filter;
+  if (!filter || filter === state.currentFilter) {
+    return;
+  }
+
+  state.currentFilter = filter;
+  elements.filterButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.filter === filter);
+  });
+  renderTasks();
+}
+
 function bindEvents() {
   elements.addTaskForm.addEventListener("submit", handleAddTask);
   elements.taskTitle.addEventListener("input", () => {
@@ -376,6 +426,9 @@ function bindEvents() {
   });
   elements.editTaskModalEl.addEventListener("shown.bs.modal", () => {
     elements.editTaskTitle.focus();
+  });
+  elements.filterButtons.forEach((btn) => {
+    btn.addEventListener("click", handleFilterClick);
   });
 }
 

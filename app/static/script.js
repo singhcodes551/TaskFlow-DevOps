@@ -1,85 +1,74 @@
 /* TaskFlow — Frontend Application Script
  *
- * Uses temporary in-memory mock data until Member 1 finalizes the Flask API contract.
- * When the backend contract is ready, replace only the methods inside `taskService`
- * with `fetch()` calls to the confirmed endpoints.
+ * Connected to Member 1's Flask REST API (/api/tasks).
  */
 
 "use strict";
 
 // ---------------------------------------------------------------------------
-// Temporary Mock Data Service (to be swapped for Flask API in Phase 4)
+// REST API Task Service (matches Member 1's Flask API contract)
 // ---------------------------------------------------------------------------
-const taskService = {
-  _nextId: 4,
-  _tasks: [
-    {
-      id: 1,
-      title: "Finalize REST API contract",
-      description: "Confirm endpoint URLs and JSON schema with Member 1.",
-      completed: false,
-    },
-    {
-      id: 2,
-      title: "Build responsive TaskFlow dashboard",
-      description: "Create HTML, CSS, and Bootstrap 5 layout for desktop and mobile.",
-      completed: true,
-    },
-    {
-      id: 3,
-      title: "Prepare Dockerfile and CI checks",
-      description: "Coordinate with Member 4 once frontend and backend are integrated.",
-      completed: false,
-    },
-  ],
+const API_BASE_URL = "/api/tasks";
 
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = data && data.error ? data.error : `Request failed (${response.status})`;
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+const taskService = {
   async getAll() {
-    return this._tasks.map((task) => ({ ...task }));
+    return apiRequest(API_BASE_URL);
   },
 
   async create({ title, description }) {
-    const newTask = {
-      id: this._nextId++,
-      title: title.trim(),
-      description: description.trim(),
-      completed: false,
-    };
-    this._tasks.unshift(newTask);
-    return { ...newTask };
+    return apiRequest(API_BASE_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        title: title.trim(),
+        description: description.trim(),
+      }),
+    });
   },
 
   async update(id, updates) {
-    const task = this._tasks.find((item) => item.id === id);
-    if (!task) {
-      throw new Error("Task not found.");
-    }
+    const payload = {};
     if (typeof updates.title === "string") {
-      task.title = updates.title.trim();
+      payload.title = updates.title.trim();
     }
     if (typeof updates.description === "string") {
-      task.description = updates.description.trim();
+      payload.description = updates.description.trim();
     }
     if (typeof updates.completed === "boolean") {
-      task.completed = updates.completed;
+      payload.completed = updates.completed;
     }
-    return { ...task };
+
+    return apiRequest(`${API_BASE_URL}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
   },
 
-  async toggleComplete(id) {
-    const task = this._tasks.find((item) => item.id === id);
-    if (!task) {
-      throw new Error("Task not found.");
-    }
-    task.completed = !task.completed;
-    return { ...task };
+  async toggleComplete(id, completed) {
+    return this.update(id, { completed });
   },
 
   async remove(id) {
-    const index = this._tasks.findIndex((item) => item.id === id);
-    if (index === -1) {
-      throw new Error("Task not found.");
-    }
-    this._tasks.splice(index, 1);
+    return apiRequest(`${API_BASE_URL}/${id}`, {
+      method: "DELETE",
+    });
   },
 };
 
@@ -291,7 +280,7 @@ async function handleAddTask(event) {
     await loadTasks();
     showAlert("Task added successfully.", "success");
   } catch (error) {
-    showAlert("Unable to add task. Please try again.", "danger");
+    showAlert(error.message || "Unable to add task. Please try again.", "danger");
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
@@ -304,7 +293,7 @@ async function loadTasks() {
     state.tasks = await taskService.getAll();
     renderTasks();
   } catch (error) {
-    showAlert("Unable to load tasks. Please try again.", "danger");
+    showAlert(error.message || "Unable to load tasks. Please try again.", "danger");
   }
 }
 
@@ -334,15 +323,21 @@ function handleTaskListClick(event) {
 }
 
 async function handleToggleTask(taskId) {
+  const task = state.tasks.find((item) => item.id === taskId);
+  if (!task) {
+    showAlert("Task not found.", "danger");
+    return;
+  }
+
   try {
-    const updated = await taskService.toggleComplete(taskId);
+    const updated = await taskService.toggleComplete(taskId, !task.completed);
     await loadTasks();
     showAlert(
       updated.completed ? "Task marked as completed." : "Task marked as pending.",
       "success"
     );
   } catch (error) {
-    showAlert("Unable to update task status.", "danger");
+    showAlert(error.message || "Unable to update task status.", "danger");
   }
 }
 

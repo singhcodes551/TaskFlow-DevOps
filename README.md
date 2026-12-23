@@ -12,11 +12,11 @@ Managing everyday tasks often relies on scattered notes or spreadsheets, while a
 2. Expose a clean REST API backed by SQLAlchemy and PostgreSQL (with SQLite fallback for local runs and automated tests).
 3. Practice collaborative Git/GitHub workflows using feature branches, meaningful commits, and Pull Requests.
 4. Verify backend reliability with automated `pytest` unit tests.
-5. Prepare clear architecture, workflow, and DevOps documentation (Docker and CI/CD documented once confirmed by Member 4).
+5. Prepare clear architecture, workflow, and DevOps documentation covering the verified backend, frontend, CI/CD, and Docker implementation.
 
 ## Scope
 
-- **In scope:** Task CRUD UI & REST API, automated backend tests, Git/PR workflow, documentation, Docker & CI/CD *(pending Member 4)*.
+- **In scope:** Task CRUD UI & REST API, automated backend tests, Git/PR workflow, documentation, GitHub Actions CI, and Docker/Docker Compose deployment.
 - **Out of scope:** User authentication/JWT, payments, role management, AI features.
 
 ## Key Features
@@ -38,8 +38,8 @@ Managing everyday tasks often relies on scattered notes or spreadsheets, while a
 | Frontend | HTML5, CSS3, Bootstrap 5.3.3, Vanilla JS, Jinja2 | Implemented (PR #1) |
 | Testing | Pytest 8.2.2 | Implemented & Verified (PR #2) |
 | Version Control | Git & GitHub | Active |
-| CI/CD | GitHub Actions | Pending (Member 4) |
-| Containerization | Docker & Docker Compose | Pending (Member 4) |
+| CI/CD | GitHub Actions (`ci.yml`) | Implemented & Verified |
+| Containerization | Docker & Docker Compose (`postgres:16-alpine`, Gunicorn) | Implemented & Verified |
 
 ## Architecture Overview
 
@@ -80,7 +80,14 @@ TaskFlow-DevOps/
 │   ├── api-contract.md      # REST API contract & JSON schemas
 │   ├── setup-and-testing.md # Local setup & verified pytest instructions
 │   └── screenshots/         # Verified project screenshots (Phase 4)
+├── .dockerignore            # Docker build context exclusions
 ├── .env.example             # Environment variable template (PR #2)
+├── .github/
+│   └── workflows/
+│       └── ci.yml           # GitHub Actions CI workflow (automated backend tests)
+├── docker/
+│   └── Dockerfile           # Non-root Python 3.11 + Gunicorn container image
+├── docker-compose.yml       # Web + PostgreSQL 16 orchestration
 ├── requirements.txt         # Pinned Python dependencies (PR #2)
 ├── run.py                   # Flask entry point (PR #2)
 └── README.md                # Project overview & quick start
@@ -100,19 +107,37 @@ python run.py
 
 Open `http://localhost:5000` in your browser. Health check: `http://localhost:5000/api/health`.
 
-*(Note: PR #1 and PR #2 must be merged into `main` to run frontend and backend together from a single branch.)*
+*(Note: Member 1, Member 2, and Member 4 work is integrated on `main`.)*
 
 ## Running Tests
 
 ```powershell
-pytest -v
+python -m pytest -v
 ```
 
-Latest verified result on `feature/member-1-backend` (`Python 3.13.0`, `pytest-8.2.2`): **9 passed in 2.60s**.
+Latest verified result (`Python 3.11.18`, `pytest-8.2.2`): **9 passed**.
 
 ## Docker Execution
 
-*Pending Member 4 (`feature/member-4-devops`). Docker and Docker Compose commands will be added here once the `Dockerfile` and `docker-compose.yml` are implemented and verified.*
+TaskFlow is published on Docker Hub as:
+
+```text
+singhcodes551/taskflow-devops:latest
+```
+
+Start the containerized application and PostgreSQL 16 database:
+
+```powershell
+docker compose up -d
+```
+
+Open `http://localhost:5000` in your browser. Health check: `http://localhost:5000/api/health`.
+
+Stop and remove the running containers (keeping the named PostgreSQL volume):
+
+```powershell
+docker compose down
+```
 
 ## Documentation
 
@@ -128,4 +153,4 @@ Latest verified result on `feature/member-1-backend` (`Python 3.13.0`, `pytest-8
 | Member 1 | Backend Developer | `feature/member-1-backend` | Completed (PR #2) |
 | Member 2 | Frontend Developer | `feature/member-2-frontend` | Completed (PR #1) |
 | Member 3 | Documentation & Architecture | `feature/member-3-documentation` | In progress |
-| Member 4 | DevOps & Integration | `feature/member-4-devops` | Pending |
+| Member 4 | DevOps & Integration | `feature/member-4-devops` | Completed (merged into `main`) |

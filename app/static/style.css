@@ -123,3 +123,106 @@ footer.container {
   border-color: var(--tf-text);
   color: #ffffff;
 }
+
+/* Task List Items */
+.task-item {
+  border-color: var(--tf-border);
+  padding: 0.95rem 1.25rem;
+  transition: background-color 0.15s ease;
+}
+
+.task-item:hover {
+  background-color: #f9fafb;
+}
+
+.task-checkbox {
+  width: 1.15rem;
+  height: 1.15rem;
+  cursor: pointer;
+  margin-top: 0.2rem;
+}
+
+.task-checkbox:checked {
+  background-color: #16a34a;
+  border-color: #16a34a;
+}
+
+.task-title {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--tf-text);
+  word-break: break-word;
+}
+
+.task-description {
+  font-size: 0.85rem;
+  color: var(--tf-muted);
+  word-break: break-word;
+}
+
+.task-item.is-completed {
+  background-color: #fcfcfd;
+}
+
+.task-item.is-completed .task-title {
+  text-decoration: line-through;
+  color: var(--tf-muted);
+}
+
+.task-item.is-completed .task-description {
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+/* Status Badges */
+.status-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.status-badge-pending {
+  background-color: var(--tf-pending-bg);
+  color: var(--tf-pending-text);
+}
+
+.status-badge-completed {
+  background-color: var(--tf-completed-bg);
+  color: var(--tf-completed-text);
+}
+
+/* Action Buttons */
+.task-actions .btn {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+/* Empty State */
+.empty-state-icon {
+  font-size: 2rem;
+  color: #9ca3af;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 575.98px) {
+  main.container {
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+
+  .task-item {
+    padding: 0.875rem 1rem;
+  }
+
+  .task-meta {
+    width: 100%;
+    padding-left: 1.9rem;
+    justify-content: space-between;
+  }
+
+  .summary-value {
+    font-size: 1.4rem;
+  }
+}

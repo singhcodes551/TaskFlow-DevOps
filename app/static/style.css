@@ -1,0 +1,125 @@
+/* TaskFlow — Custom Stylesheet
+ * Built on top of Bootstrap 5 with a restrained, neutral palette.
+ */
+
+:root {
+  --tf-bg: #f6f7f9;
+  --tf-surface: #ffffff;
+  --tf-border: #e5e7eb;
+  --tf-text: #111827;
+  --tf-muted: #6b7280;
+  --tf-primary: #2563eb;
+  --tf-primary-hover: #1d4ed8;
+  --tf-pending-bg: #fef3c7;
+  --tf-pending-text: #92400e;
+  --tf-completed-bg: #dcfce7;
+  --tf-completed-text: #166534;
+}
+
+body {
+  background-color: var(--tf-bg);
+  color: var(--tf-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main.container {
+  flex: 1 0 auto;
+  max-width: 960px;
+}
+
+footer.container {
+  max-width: 960px;
+}
+
+/* Navbar */
+.navbar {
+  border-color: var(--tf-border) !important;
+}
+
+.brand-mark {
+  width: 2rem;
+  height: 2rem;
+  background-color: var(--tf-primary);
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+/* Cards */
+.summary-card,
+.section-card {
+  background-color: var(--tf-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: 0.625rem;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+}
+
+.section-card .card-header {
+  border-bottom-color: var(--tf-border);
+  border-top-left-radius: 0.625rem;
+  border-top-right-radius: 0.625rem;
+}
+
+/* Summary Strip */
+.summary-label {
+  font-size: 0.8125rem;
+  color: var(--tf-muted);
+  font-weight: 500;
+}
+
+.summary-value {
+  font-size: 1.625rem;
+  font-weight: 600;
+  color: var(--tf-text);
+  line-height: 1.2;
+}
+
+.summary-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.125rem;
+}
+
+.summary-icon-total {
+  background-color: #eff6ff;
+  color: var(--tf-primary);
+}
+
+.summary-icon-pending {
+  background-color: var(--tf-pending-bg);
+  color: var(--tf-pending-text);
+}
+
+.summary-icon-completed {
+  background-color: var(--tf-completed-bg);
+  color: var(--tf-completed-text);
+}
+
+/* Buttons & Forms */
+.btn-primary {
+  background-color: var(--tf-primary);
+  border-color: var(--tf-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--tf-primary-hover);
+  border-color: var(--tf-primary-hover);
+}
+
+.form-control:focus {
+  border-color: var(--tf-primary);
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+}
+
+.filter-btn.active {
+  background-color: var(--tf-text);
+  border-color: var(--tf-text);
+  color: #ffffff;
+}

@@ -36,6 +36,17 @@ const taskService = {
   getAll() {
     return this._tasks.map((task) => ({ ...task }));
   },
+
+  create({ title, description }) {
+    const newTask = {
+      id: this._nextId++,
+      title: title.trim(),
+      description: description.trim(),
+      completed: false,
+    };
+    this._tasks.unshift(newTask);
+    return { ...newTask };
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -73,6 +84,34 @@ function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
+}
+
+let alertTimerId = null;
+
+function showAlert(message, type = "success") {
+  if (alertTimerId) {
+    clearTimeout(alertTimerId);
+    alertTimerId = null;
+  }
+
+  const iconClass = type === "danger" ? "bi-exclamation-circle" : "bi-check-circle";
+  elements.alertContainer.innerHTML = `
+    <div class="alert alert-${type} alert-dismissible fade show d-flex align-items-center gap-2 mb-0" role="alert">
+      <i class="bi ${iconClass}" aria-hidden="true"></i>
+      <span>${escapeHtml(message)}</span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  `;
+
+  alertTimerId = setTimeout(() => {
+    const alertEl = elements.alertContainer.querySelector(".alert");
+    if (alertEl) {
+      alertEl.classList.remove("show");
+      setTimeout(() => {
+        elements.alertContainer.innerHTML = "";
+      }, 150);
+    }
+  }, 3500);
 }
 
 function updateSummaryCounts() {
@@ -156,9 +195,46 @@ function renderTasks() {
   elements.taskList.appendChild(fragment);
 }
 
+function handleAddTask(event) {
+  event.preventDefault();
+
+  const title = elements.taskTitle.value.trim();
+  const description = elements.taskDescription.value.trim();
+
+  if (!title) {
+    elements.taskTitle.classList.add("is-invalid");
+    elements.taskTitle.focus();
+    showAlert("Task title is required.", "danger");
+    return;
+  }
+
+  elements.taskTitle.classList.remove("is-invalid");
+
+  try {
+    taskService.create({ title, description });
+    elements.addTaskForm.reset();
+    loadTasks();
+    showAlert("Task added successfully.", "success");
+  } catch (error) {
+    showAlert("Unable to add task. Please try again.", "danger");
+  }
+}
+
 function loadTasks() {
   state.tasks = taskService.getAll();
   renderTasks();
 }
 
-document.addEventListener("DOMContentLoaded", loadTasks);
+function bindEvents() {
+  elements.addTaskForm.addEventListener("submit", handleAddTask);
+  elements.taskTitle.addEventListener("input", () => {
+    if (elements.taskTitle.value.trim()) {
+      elements.taskTitle.classList.remove("is-invalid");
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  bindEvents();
+  loadTasks();
+});

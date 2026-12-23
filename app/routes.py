@@ -2,7 +2,8 @@
 
 from flask import Blueprint, jsonify, render_template, request
 
-from app.models import Task, db
+from app.database import db
+from app.models import VALID_STATUSES, Task
 
 pages_bp = Blueprint("pages", __name__)
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -42,6 +43,7 @@ def create_task():
     data = request.get_json(silent=True) or {}
     title = str(data.get("title", "")).strip()
     description = str(data.get("description", "")).strip()
+    status = str(data.get("status", "pending")).strip().lower()
 
     if not title:
         return jsonify({"error": "Task title is required"}), 400
@@ -49,16 +51,18 @@ def create_task():
         return jsonify({"error": "Task title must be 120 characters or fewer"}), 400
     if len(description) > 300:
         return jsonify({"error": "Description must be 300 characters or fewer"}), 400
+    if status not in VALID_STATUSES:
+        return jsonify({"error": "Status must be 'pending' or 'completed'"}), 400
 
-    task = Task(title=title, description=description, completed=False)
+    task = Task(title=title, description=description, status=status)
     db.session.add(task)
     db.session.commit()
     return jsonify(task.to_dict()), 201
 
 
-@api_bp.route("/tasks/<int:task_id>", methods=["PUT", "PATCH"])
+@api_bp.put("/tasks/<int:task_id>")
 def update_task(task_id):
-    """Update an existing task's title, description, or completion state."""
+    """Update an existing task's title, description, or status."""
     task = db.session.get(Task, task_id)
     if not task:
         return jsonify({"error": "Task not found"}), 404
@@ -79,11 +83,24 @@ def update_task(task_id):
             return jsonify({"error": "Description must be 300 characters or fewer"}), 400
         task.description = description
 
-    if "completed" in data:
-        if not isinstance(data["completed"], bool):
-            return jsonify({"error": "completed must be a boolean"}), 400
-        task.completed = data["completed"]
+    if "status" in data:
+        status = str(data.get("status", "")).strip().lower()
+        if status not in VALID_STATUSES:
+            return jsonify({"error": "Status must be 'pending' or 'completed'"}), 400
+        task.status = status
 
+    db.session.commit()
+    return jsonify(task.to_dict()), 200
+
+
+@api_bp.patch("/tasks/<int:task_id>/complete")
+def complete_task(task_id):
+    """Mark an existing task as completed."""
+    task = db.session.get(Task, task_id)
+    if not task:
+        return jsonify({"error": "Task not found"}), 404
+
+    task.status = "completed"
     db.session.commit()
     return jsonify(task.to_dict()), 200
 

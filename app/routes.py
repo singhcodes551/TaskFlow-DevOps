@@ -18,3 +18,39 @@ def index():
 def health_check():
     """Lightweight health endpoint for Docker and CI checks."""
     return jsonify({"status": "ok"}), 200
+
+
+@api_bp.get("/tasks")
+def list_tasks():
+    """Return all tasks ordered newest first."""
+    tasks = Task.query.order_by(Task.created_at.desc(), Task.id.desc()).all()
+    return jsonify([task.to_dict() for task in tasks]), 200
+
+
+@api_bp.get("/tasks/<int:task_id>")
+def get_task(task_id):
+    """Return a single task by ID."""
+    task = db.session.get(Task, task_id)
+    if not task:
+        return jsonify({"error": "Task not found"}), 404
+    return jsonify(task.to_dict()), 200
+
+
+@api_bp.post("/tasks")
+def create_task():
+    """Create a new task."""
+    data = request.get_json(silent=True) or {}
+    title = str(data.get("title", "")).strip()
+    description = str(data.get("description", "")).strip()
+
+    if not title:
+        return jsonify({"error": "Task title is required"}), 400
+    if len(title) > 120:
+        return jsonify({"error": "Task title must be 120 characters or fewer"}), 400
+    if len(description) > 300:
+        return jsonify({"error": "Description must be 300 characters or fewer"}), 400
+
+    task = Task(title=title, description=description, completed=False)
+    db.session.add(task)
+    db.session.commit()
+    return jsonify(task.to_dict()), 201

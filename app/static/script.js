@@ -33,11 +33,11 @@ const taskService = {
     },
   ],
 
-  getAll() {
+  async getAll() {
     return this._tasks.map((task) => ({ ...task }));
   },
 
-  create({ title, description }) {
+  async create({ title, description }) {
     const newTask = {
       id: this._nextId++,
       title: title.trim(),
@@ -48,7 +48,7 @@ const taskService = {
     return { ...newTask };
   },
 
-  update(id, updates) {
+  async update(id, updates) {
     const task = this._tasks.find((item) => item.id === id);
     if (!task) {
       throw new Error("Task not found.");
@@ -65,7 +65,7 @@ const taskService = {
     return { ...task };
   },
 
-  toggleComplete(id) {
+  async toggleComplete(id) {
     const task = this._tasks.find((item) => item.id === id);
     if (!task) {
       throw new Error("Task not found.");
@@ -74,7 +74,7 @@ const taskService = {
     return { ...task };
   },
 
-  remove(id) {
+  async remove(id) {
     const index = this._tasks.findIndex((item) => item.id === id);
     if (index === -1) {
       throw new Error("Task not found.");
@@ -266,7 +266,7 @@ function renderTasks() {
   elements.taskList.appendChild(fragment);
 }
 
-function handleAddTask(event) {
+async function handleAddTask(event) {
   event.preventDefault();
 
   const title = elements.taskTitle.value.trim();
@@ -280,20 +280,32 @@ function handleAddTask(event) {
   }
 
   elements.taskTitle.classList.remove("is-invalid");
+  const submitBtn = elements.addTaskForm.querySelector("button[type='submit']");
+  if (submitBtn) {
+    submitBtn.disabled = true;
+  }
 
   try {
-    taskService.create({ title, description });
+    await taskService.create({ title, description });
     elements.addTaskForm.reset();
-    loadTasks();
+    await loadTasks();
     showAlert("Task added successfully.", "success");
   } catch (error) {
     showAlert("Unable to add task. Please try again.", "danger");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+    }
   }
 }
 
-function loadTasks() {
-  state.tasks = taskService.getAll();
-  renderTasks();
+async function loadTasks() {
+  try {
+    state.tasks = await taskService.getAll();
+    renderTasks();
+  } catch (error) {
+    showAlert("Unable to load tasks. Please try again.", "danger");
+  }
 }
 
 let editTaskModal = null;
@@ -321,10 +333,10 @@ function handleTaskListClick(event) {
   }
 }
 
-function handleToggleTask(taskId) {
+async function handleToggleTask(taskId) {
   try {
-    const updated = taskService.toggleComplete(taskId);
-    loadTasks();
+    const updated = await taskService.toggleComplete(taskId);
+    await loadTasks();
     showAlert(
       updated.completed ? "Task marked as completed." : "Task marked as pending.",
       "success"
@@ -354,7 +366,7 @@ function openEditModal(taskId) {
   }
 }
 
-function handleEditTaskSubmit(event) {
+async function handleEditTaskSubmit(event) {
   event.preventDefault();
 
   const taskId = Number(elements.editTaskId.value);
@@ -368,20 +380,28 @@ function handleEditTaskSubmit(event) {
   }
 
   elements.editTaskTitle.classList.remove("is-invalid");
+  const submitBtn = elements.editTaskForm.querySelector("button[type='submit']");
+  if (submitBtn) {
+    submitBtn.disabled = true;
+  }
 
   try {
-    taskService.update(taskId, { title, description });
+    await taskService.update(taskId, { title, description });
     if (editTaskModal) {
       editTaskModal.hide();
     }
-    loadTasks();
+    await loadTasks();
     showAlert("Task updated successfully.", "success");
   } catch (error) {
     showAlert("Unable to update task. Please try again.", "danger");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+    }
   }
 }
 
-function handleDeleteTask(taskId) {
+async function handleDeleteTask(taskId) {
   const task = state.tasks.find((item) => item.id === taskId);
   const label = task ? `"${task.title}"` : "this task";
   if (!window.confirm(`Are you sure you want to delete ${label}?`)) {
@@ -389,8 +409,8 @@ function handleDeleteTask(taskId) {
   }
 
   try {
-    taskService.remove(taskId);
-    loadTasks();
+    await taskService.remove(taskId);
+    await loadTasks();
     showAlert("Task deleted.", "success");
   } catch (error) {
     showAlert("Unable to delete task. Please try again.", "danger");
@@ -405,7 +425,9 @@ function handleFilterClick(event) {
 
   state.currentFilter = filter;
   elements.filterButtons.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.filter === filter);
+    const isActive = btn.dataset.filter === filter;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
   });
   renderTasks();
 }

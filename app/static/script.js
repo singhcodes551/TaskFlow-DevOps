@@ -47,6 +47,40 @@ const taskService = {
     this._tasks.unshift(newTask);
     return { ...newTask };
   },
+
+  update(id, updates) {
+    const task = this._tasks.find((item) => item.id === id);
+    if (!task) {
+      throw new Error("Task not found.");
+    }
+    if (typeof updates.title === "string") {
+      task.title = updates.title.trim();
+    }
+    if (typeof updates.description === "string") {
+      task.description = updates.description.trim();
+    }
+    if (typeof updates.completed === "boolean") {
+      task.completed = updates.completed;
+    }
+    return { ...task };
+  },
+
+  toggleComplete(id) {
+    const task = this._tasks.find((item) => item.id === id);
+    if (!task) {
+      throw new Error("Task not found.");
+    }
+    task.completed = !task.completed;
+    return { ...task };
+  },
+
+  remove(id) {
+    const index = this._tasks.findIndex((item) => item.id === id);
+    if (index === -1) {
+      throw new Error("Task not found.");
+    }
+    this._tasks.splice(index, 1);
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -225,12 +259,123 @@ function loadTasks() {
   renderTasks();
 }
 
+let editTaskModal = null;
+
+function handleTaskListClick(event) {
+  const target = event.target.closest("[data-action]");
+  if (!target) {
+    return;
+  }
+
+  const listItem = target.closest(".task-item");
+  if (!listItem) {
+    return;
+  }
+
+  const taskId = Number(listItem.dataset.taskId);
+  const action = target.dataset.action;
+
+  if (action === "toggle") {
+    handleToggleTask(taskId);
+  } else if (action === "edit") {
+    openEditModal(taskId);
+  } else if (action === "delete") {
+    handleDeleteTask(taskId);
+  }
+}
+
+function handleToggleTask(taskId) {
+  try {
+    const updated = taskService.toggleComplete(taskId);
+    loadTasks();
+    showAlert(
+      updated.completed ? "Task marked as completed." : "Task marked as pending.",
+      "success"
+    );
+  } catch (error) {
+    showAlert("Unable to update task status.", "danger");
+  }
+}
+
+function openEditModal(taskId) {
+  const task = state.tasks.find((item) => item.id === taskId);
+  if (!task) {
+    showAlert("Task not found.", "danger");
+    return;
+  }
+
+  elements.editTaskId.value = String(task.id);
+  elements.editTaskTitle.value = task.title;
+  elements.editTaskDescription.value = task.description || "";
+  elements.editTaskTitle.classList.remove("is-invalid");
+
+  if (!editTaskModal && window.bootstrap) {
+    editTaskModal = new window.bootstrap.Modal(elements.editTaskModalEl);
+  }
+  if (editTaskModal) {
+    editTaskModal.show();
+  }
+}
+
+function handleEditTaskSubmit(event) {
+  event.preventDefault();
+
+  const taskId = Number(elements.editTaskId.value);
+  const title = elements.editTaskTitle.value.trim();
+  const description = elements.editTaskDescription.value.trim();
+
+  if (!title) {
+    elements.editTaskTitle.classList.add("is-invalid");
+    elements.editTaskTitle.focus();
+    return;
+  }
+
+  elements.editTaskTitle.classList.remove("is-invalid");
+
+  try {
+    taskService.update(taskId, { title, description });
+    if (editTaskModal) {
+      editTaskModal.hide();
+    }
+    loadTasks();
+    showAlert("Task updated successfully.", "success");
+  } catch (error) {
+    showAlert("Unable to update task. Please try again.", "danger");
+  }
+}
+
+function handleDeleteTask(taskId) {
+  const task = state.tasks.find((item) => item.id === taskId);
+  const label = task ? `"${task.title}"` : "this task";
+  if (!window.confirm(`Are you sure you want to delete ${label}?`)) {
+    return;
+  }
+
+  try {
+    taskService.remove(taskId);
+    loadTasks();
+    showAlert("Task deleted.", "success");
+  } catch (error) {
+    showAlert("Unable to delete task. Please try again.", "danger");
+  }
+}
+
 function bindEvents() {
   elements.addTaskForm.addEventListener("submit", handleAddTask);
   elements.taskTitle.addEventListener("input", () => {
     if (elements.taskTitle.value.trim()) {
       elements.taskTitle.classList.remove("is-invalid");
     }
+  });
+  elements.taskList.addEventListener("click", handleTaskListClick);
+  elements.editTaskForm.addEventListener("submit", handleEditTaskSubmit);
+  elements.editTaskTitle.addEventListener("input", () => {
+    if (elements.editTaskTitle.value.trim()) {
+      elements.editTaskTitle.classList.remove("is-invalid");
+    }
+  });
+  elements.editTaskModalEl.addEventListener("shown.bs.modal", () => {
+    elements.editTaskTitle.focus();
   });
 }
 

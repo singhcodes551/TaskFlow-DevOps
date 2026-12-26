@@ -105,3 +105,10 @@ def test_missing_and_invalid_task_ids(client):
     invalid_resp = client.get("/api/tasks/not-a-number")
     assert invalid_resp.status_code == 404
     assert "error" in invalid_resp.get_json()
+
+
+# Temporary test for CI failure demonstration (remove after capturing failed run)
+def test_ci_failure_demo(client):
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "intentional-ci-failure"}

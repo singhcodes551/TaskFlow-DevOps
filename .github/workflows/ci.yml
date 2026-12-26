@@ -10,23 +10,52 @@ on:
       - main
 
 jobs:
-  test:
-    name: Run Backend Tests
+  ci:
+    name: Build, Test, and Archive
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      # -----------------------------------------------------------------------
+      # 1. BUILD STAGE
+      # -----------------------------------------------------------------------
+      - name: "[BUILD] Checkout repository"
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: "[BUILD] Set up Python 3.11"
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
+      - name: "[BUILD] Install dependencies"
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run tests
-        run: python -m pytest -v
+      - name: "[BUILD] Run Python compile checks"
+        run: python -m compileall app run.py
+
+      - name: "[BUILD] Package application ZIP archive"
+        run: zip -r taskflow-app.zip app run.py requirements.txt -x "*/__pycache__/*" "*.pyc"
+
+      # -----------------------------------------------------------------------
+      # 2. TEST STAGE
+      # -----------------------------------------------------------------------
+      - name: "[TEST] Run Pytest suite and generate JUnit XML report"
+        run: python -m pytest -v --junitxml=test-results.xml
+
+      # -----------------------------------------------------------------------
+      # 3. ARTIFACT STAGE
+      # -----------------------------------------------------------------------
+      - name: "[ARTIFACT] Upload application ZIP archive"
+        if: always() && hashFiles('taskflow-app.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: taskflow-app-bundle
+          path: taskflow-app.zip
+
+      - name: "[ARTIFACT] Upload JUnit XML test report"
+        if: always() && hashFiles('test-results.xml') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-test-results
+          path: test-results.xml

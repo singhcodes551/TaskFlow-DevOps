@@ -112,10 +112,16 @@ const elements = {
 // ---------------------------------------------------------------------------
 // Helpers & Rendering
 // ---------------------------------------------------------------------------
+const HTML_ESCAPE_MAP = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
 function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+  return String(text ?? "").replace(/[&<>"']/g, (char) => HTML_ESCAPE_MAP[char]);
 }
 
 let alertTimerId = null;
@@ -126,9 +132,10 @@ function showAlert(message, type = "success") {
     alertTimerId = null;
   }
 
-  const iconClass = type === "danger" ? "bi-exclamation-circle" : "bi-check-circle";
+  const safeType = type === "danger" ? "danger" : "success";
+  const iconClass = safeType === "danger" ? "bi-exclamation-circle" : "bi-check-circle";
   elements.alertContainer.innerHTML = `
-    <div class="alert alert-${type} alert-dismissible fade show d-flex align-items-center gap-2 mb-0" role="alert">
+    <div class="alert alert-${safeType} alert-dismissible fade show d-flex align-items-center gap-2 mb-0" role="alert">
       <i class="bi ${iconClass}" aria-hidden="true"></i>
       <span>${escapeHtml(message)}</span>
       <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>

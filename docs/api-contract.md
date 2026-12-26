@@ -5,8 +5,7 @@ This document defines the agreed REST API contract between **Member 1 (Backend)*
 ## Base URL
 
 - Local development: `http://localhost:5000`
-- All API routes are prefixed with `/api`.
-- Requests and responses use `Content-Type: application/json`.
+- All API routes are prefixed with `/api` and use `Content-Type: application/json` (`GET /` serves the HTML dashboard).
 
 ## Task Resource Schema
 
@@ -55,16 +54,28 @@ Response (`200 OK`):
 { "status": "ok" }
 ```
 
+### `GET /api/tasks`
+
+Response (`200 OK`): returns a JSON array of task objects ordered newest first (`created_at` descending, then `id` descending).
+
+### `GET /api/tasks/<id>`
+
+Response (`200 OK`): returns the matching task object.
+
 ### `POST /api/tasks`
 
-Request body:
+Request body (`title` required; `description` and `status` optional):
 
 ```json
 {
   "title": "Set up CI pipeline",
-  "description": "Add GitHub Actions workflow"
+  "description": "Add GitHub Actions workflow",
+  "status": "pending"
 }
 ```
+
+- Leading/trailing whitespace is trimmed from `title` and `description`.
+- `status` is trimmed, lowercased, and defaults to `"pending"` if omitted.
 
 Response (`201 Created`): returns the created task object.
 
@@ -104,7 +115,12 @@ Error responses return JSON with an `error` message:
 { "error": "Task title is required" }
 ```
 
-| Status Code | Meaning |
-| :--- | :--- |
-| `400 Bad Request` | Missing/empty title, field length exceeded, or invalid `status` value |
-| `404 Not Found` | Task ID does not exist or route/identifier is invalid |
+| Status Code | Condition | `error` Message |
+| :--- | :--- | :--- |
+| `400 Bad Request` | Missing or whitespace-only `title` on `POST /api/tasks` | `"Task title is required"` |
+| `400 Bad Request` | Empty/whitespace-only `title` on `PUT /api/tasks/<id>` | `"Task title cannot be empty"` |
+| `400 Bad Request` | `title` exceeds 120 characters | `"Task title must be 120 characters or fewer"` |
+| `400 Bad Request` | `description` exceeds 300 characters | `"Description must be 300 characters or fewer"` |
+| `400 Bad Request` | `status` is not `"pending"` or `"completed"` | `"Status must be 'pending' or 'completed'"` |
+| `404 Not Found` | Task `<id>` does not exist | `"Task not found"` |
+| `404 Not Found` | Invalid/non-numeric task ID (e.g., `/api/tasks/abc`) or unknown route | `"Resource not found"` |

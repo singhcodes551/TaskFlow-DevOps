@@ -18,15 +18,15 @@ flowchart LR
     Main --> B2["feature/member-2-frontend"]
     Main --> B3["feature/member-3-documentation"]
     Main --> B4["feature/member-4-devops"]
-    B1 --> PR1["Pull Request #2"]
-    B2 --> PR2["Pull Request #1"]
-    B3 --> PR3["Pull Request #3"]
-    B4 --> PR4["Pull Request (pending)"]
-    PR1 --> Review["Review & Merge"]
-    PR2 --> Review
-    PR3 --> Review
-    PR4 --> Review
-    Review --> MainFinal["main (integrated)"]
+    B1 --> PR2["Pull Request #2 (merged)"]
+    B2 --> PR1["Pull Request #1 (merged)"]
+    B4 --> PR3["Pull Request #3 & #4 (merged)"]
+    B3 --> Merge4["Merged into feature/member-4-devops"]
+    Merge4 --> PRNext["Final Integration PR (pending)"]
+    PR2 --> MainFinal["main (integrated)"]
+    PR1 --> MainFinal
+    PR3 --> MainFinal
+    PRNext --> MainFinal
 ```
 
 ## 2. Working on a Feature Branch
@@ -71,7 +71,7 @@ git push origin feature/member-3-documentation
 ## 4. Merge Process
 
 1. Confirm the PR status is **`MERGEABLE`** and has no unintended changes outside the member's owned folders.
-2. Confirm automated checks pass (once GitHub Actions CI is added by Member 4).
+2. Confirm automated GitHub Actions CI checks pass.
 3. Merge into `main` via GitHub Pull Request (never direct push).
 4. Team members update their local `main` branch:
    ```powershell
@@ -79,7 +79,9 @@ git push origin feature/member-3-documentation
    git pull origin main
    ```
 
-## 5. Merge Conflict Demonstration (Academic Exercise)
+## 5. Merge Conflict Demonstration (Pending Evidence)
+
+> **Status:** Not yet demonstrated in repository history. No merge conflict resolution commit exists in Git history yet; the steps below serve as the planned procedure for capturing evidence.
 
 To demonstrate conflict resolution safely during review/presentation:
 
@@ -100,3 +102,12 @@ To demonstrate conflict resolution safely during review/presentation:
    git commit -m "fix: resolve merge conflict"
    git status
    ```
+
+## 6. Assignment Git Requirements Status
+
+| Requirement | Status | Evidence / Notes |
+| :--- | :--- | :--- |
+| Minimum 25 meaningful team commits | **Met** | 49 total commits across branches (34 commits on `main`) |
+| At least two feature branches | **Met** | 4 feature branches (`member-1-backend`, `member-2-frontend`, `member-3-documentation`, `member-4-devops`) |
+| Pull requests & review comments | **Partial / Pending GitHub verification** | PRs #1, #2, #3, and #4 are merged into `main`; `feature/member-3-documentation` and latest `feature/member-4-devops` docs updates are pending PR to `main`; PR review comments require verification in GitHub UI |
+| Deliberate merge conflict & resolution | **Pending** | No conflict resolution commit or evidence exists in Git history yet |

@@ -38,7 +38,7 @@ Managing everyday tasks often relies on scattered notes or spreadsheets, while a
 | Frontend | HTML5, CSS3, Bootstrap 5.3.3, Vanilla JS, Jinja2 | Implemented (PR #1) |
 | Testing | Pytest 8.2.2 | Implemented & Verified (PR #2) |
 | Version Control | Git & GitHub | Active |
-| CI/CD | GitHub Actions (`ci.yml`) | Implemented & Verified |
+| Continuous Integration (CI) | GitHub Actions (`ci.yml`) | Implemented & Verified |
 | Containerization | Docker & Docker Compose (`postgres:16-alpine`, Gunicorn) | Implemented & Verified |
 
 ## Architecture Overview

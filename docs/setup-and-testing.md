@@ -51,10 +51,10 @@ Open `http://localhost:5000` in your browser. Verify backend health at `http://l
 The backend test suite in `tests/test_api.py` uses an isolated in-memory SQLite database (`TestConfig`) so tests never modify development data.
 
 ```powershell
-pytest -v
+python -m pytest -v
 ```
 
-### Latest Verified Output (`feature/member-1-backend`, Python 3.13.0)
+### Latest Verified Output (Python 3.11.18)
 
 ```text
 collected 9 items
@@ -69,7 +69,7 @@ tests/test_api.py::test_complete_task PASSED                             [ 77%]
 tests/test_api.py::test_delete_task PASSED                               [ 88%]
 tests/test_api.py::test_missing_and_invalid_task_ids PASSED              [100%]
 
-============================== 9 passed in 2.60s ==============================
+============================== 9 passed ==============================
 ```
 
 ### What `tests/test_api.py` Covers

@@ -1,2 +1,3 @@
 TaskFlow merge conflict demonstration
-Version B: Frontend integration is ready.
+
+Resolved Version: Backend and Frontend integrations are both ready.
